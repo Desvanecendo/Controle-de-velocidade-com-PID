@@ -17,3 +17,6 @@ Desenvolver um sistema experimental de controle de velocidade de um motor CC, ap
 - Regulador de tensão LM7806
 - Fonte de alimentação 12 V / 1,5 A
 - Arduino IDE
+
+## Demonstração 
+(Vídeo de resultados)[https://youtu.be/J31yeuTps2k]
