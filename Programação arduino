@@ -1,0 +1,79 @@
+const int ENA = 5;
+const int IN1 = 8;
+const int IN2 = 9;
+const int SENSOR = 2;
+
+// Referencia de velocidade
+const float setpoint = 51.24;
+
+// Ganho proporcional
+const float Kp = 0.5;
+
+// PWM
+int pwm = 128;
+
+// Contagem do sensor
+volatile unsigned long pulsos = 0;
+
+void contarPulso() {
+  pulsos++;
+}
+
+void setup() {
+  Serial.begin(9600);
+
+  pinMode(ENA, OUTPUT);
+  pinMode(IN1, OUTPUT);
+  pinMode(IN2, OUTPUT);
+  pinMode(SENSOR, INPUT);
+
+  digitalWrite(IN1, HIGH);
+  digitalWrite(IN2, LOW);
+
+  attachInterrupt(
+    digitalPinToInterrupt(SENSOR),
+    contarPulso,
+    CHANGE
+  );
+
+  analogWrite(ENA, pwm);
+
+  Serial.println("Controle proporcional iniciado!");
+}
+
+void loop() {
+  static unsigned long tempoAnterior = 0;
+
+  if (millis() - tempoAnterior >= 1000) {
+    tempoAnterior = millis();
+
+    noInterrupts();
+    unsigned long leitura = pulsos;
+    pulsos = 0;
+    interrupts();
+
+    // Evita aumentar o PWM se não houver leitura
+    if (leitura > 0) {
+      float erro = setpoint - leitura;
+
+      // Correcao proporcional
+      float correcao = Kp * erro;
+
+      pwm = 128 + correcao;
+
+      // Limites de seguranca para o primeiro teste
+      pwm = constrain(pwm, 100, 160);
+
+      analogWrite(ENA, pwm);
+    }
+
+    Serial.print("Leitura: ");
+    Serial.print(leitura);
+
+    Serial.print(" | Setpoint: ");
+    Serial.print(setpoint);
+
+    Serial.print(" | PWM: ");
+    Serial.println(pwm);
+  }
+}
